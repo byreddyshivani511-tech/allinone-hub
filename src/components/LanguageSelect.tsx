@@ -10,14 +10,14 @@ export default function LanguageSelect({
   onChange: (code: LangCode) => void;
 }) {
   return (
-    <label className="flex items-center gap-2">
-      <span className="text-sm font-semibold text-slate-500">
+    <label className="flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-white ring-1 ring-white/30 backdrop-blur-md">
+      <span className="text-sm font-semibold">
         🌐 {strings[lang].chooseLanguage}
       </span>
       <select
         value={lang}
         onChange={(e) => onChange(e.target.value as LangCode)}
-        className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-base text-slate-900"
+        className="rounded-full bg-white px-3 py-1 text-base font-medium text-slate-900"
       >
         {languages.map((l) => (
           <option key={l.code} value={l.code}>

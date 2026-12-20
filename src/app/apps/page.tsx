@@ -1,93 +1,73 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { languages, strings, type LangCode } from "@/lib/translations";
-import { links, categoryNames, hubStrings, type CategoryId } from "@/lib/links";
-import LanguageSelect from "@/components/LanguageSelect";
+import PageShell from "@/components/PageShell";
+import AppCard from "@/components/AppCard";
+import { useLang } from "@/lib/useLang";
+import { links, categories, categoryNames, hubStrings } from "@/lib/links";
 
 export default function AppsPage() {
-  const [lang, setLang] = useState<LangCode>("en");
+  const { lang, setLang } = useLang();
   const [query, setQuery] = useState("");
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("lang") as LangCode | null;
-      if (saved && saved in strings) setLang(saved);
-    } catch {}
-  }, []);
-
-  function chooseLang(code: LangCode) {
-    setLang(code);
-    try {
-      localStorage.setItem("lang", code);
-    } catch {}
-  }
-
   const h = hubStrings[lang];
-  const dir = languages.find((l) => l.code === lang)?.dir ?? "ltr";
   const q = query.trim().toLowerCase();
 
-  const categories = Object.keys(categoryNames) as CategoryId[];
-  const visible = links.filter((l) => {
-    if (!q) return true;
-    return (
-      l.name.toLowerCase().includes(q) ||
-      categoryNames[l.category][lang].toLowerCase().includes(q)
-    );
-  });
+  const results = q
+    ? links.filter(
+        (l) =>
+          l.name.toLowerCase().includes(q) ||
+          categoryNames[l.category][lang].toLowerCase().includes(q)
+      )
+    : [];
 
   return (
-    <main dir={dir} lang={lang} className="min-h-screen bg-slate-50 px-4 py-6 text-slate-900">
-      <div className="mx-auto max-w-md">
-        <div className="flex items-center justify-between gap-2">
-          <Link href="/" className="text-lg text-blue-700">
-            ← {h.back}
-          </Link>
-          <LanguageSelect lang={lang} onChange={chooseLang} />
+    <PageShell lang={lang} onLangChange={setLang} backHref="/" backLabel={h.back}>
+      <h1 className="fade-up mt-8 text-4xl font-extrabold drop-shadow sm:text-5xl">
+        📱 {h.title}
+      </h1>
+
+      <input
+        type="search"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder={"🔍 " + h.search}
+        className="mt-5 w-full rounded-2xl bg-white p-4 text-lg text-slate-900 shadow-lg outline-none"
+      />
+
+      {q ? (
+        results.length === 0 ? (
+          <p className="mt-8 text-center text-xl text-white/90">{h.none}</p>
+        ) : (
+          <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6">
+            {results.map((a) => (
+              <AppCard key={a.name + a.category} app={a} />
+            ))}
+          </div>
+        )
+      ) : (
+        <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
+          {categories.map((c) => {
+            const count = links.filter((l) => l.category === c.id).length;
+            return (
+              <Link
+                key={c.id}
+                href={`/apps/${c.id}`}
+                style={{ background: c.gradient }}
+                className="tile fade-up flex h-44 flex-col items-center justify-center gap-2 rounded-[2rem] p-4 text-center text-white ring-1 ring-white/40"
+              >
+                <span className="text-6xl drop-shadow">{c.icon}</span>
+                <span className="text-xl font-bold drop-shadow">
+                  {categoryNames[c.id][lang]}
+                </span>
+                <span className="rounded-full bg-white/25 px-3 py-0.5 text-sm font-semibold">
+                  {count}
+                </span>
+              </Link>
+            );
+          })}
         </div>
-
-        <h1 className="mt-4 text-3xl font-bold">{h.title}</h1>
-
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={h.search}
-          className="mt-4 w-full rounded-xl border border-slate-300 bg-white p-4 text-lg"
-        />
-
-        {visible.length === 0 && (
-          <p className="mt-6 text-center text-lg text-slate-500">{h.none}</p>
-        )}
-
-        {categories.map((cat) => {
-          const items = visible.filter((l) => l.category === cat);
-          if (items.length === 0) return null;
-          return (
-            <section key={cat} className="mt-6">
-              <h2 className="mb-2 text-xl font-semibold text-slate-700">
-                {categoryNames[cat][lang]}
-              </h2>
-              <ul className="space-y-2">
-                {items.map((l) => (
-                  <li key={l.url}>
-                    <a
-                      href={l.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 text-lg shadow-sm active:scale-95"
-                    >
-                      <span>{l.name}</span>
-                      <span className="font-semibold text-blue-700">{h.open} ↗</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          );
-        })}
-      </div>
-    </main>
+      )}
+    </PageShell>
   );
 }
