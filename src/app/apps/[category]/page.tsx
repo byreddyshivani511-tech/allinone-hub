@@ -5,7 +5,13 @@ import { useParams } from "next/navigation";
 import PageShell from "@/components/PageShell";
 import AppCard from "@/components/AppCard";
 import { useLang } from "@/lib/useLang";
-import { links, categories, categoryNames, hubStrings, type CategoryId } from "@/lib/links";
+import { hubStrings } from "@/lib/links";
+import {
+  catalog,
+  allCategories,
+  allCategoryNames,
+  type AnyCategoryId,
+} from "@/lib/catalog";
 
 export default function CategoryPage() {
   const { lang, setLang } = useLang();
@@ -13,11 +19,11 @@ export default function CategoryPage() {
   const [query, setQuery] = useState("");
   const h = hubStrings[lang];
 
-  const id = params.category as CategoryId;
-  const cat = categories.find((c) => c.id === id);
+  const id = params.category as AnyCategoryId;
+  const cat = allCategories.find((c) => c.id === id);
   const q = query.trim().toLowerCase();
 
-  const items = links.filter(
+  const items = catalog.filter(
     (l) => l.category === id && (!q || l.name.toLowerCase().includes(q))
   );
 
@@ -34,7 +40,7 @@ export default function CategoryPage() {
             <span className="text-6xl drop-shadow sm:text-7xl">{cat.icon}</span>
             <div>
               <h1 className="text-3xl font-extrabold drop-shadow sm:text-5xl">
-                {categoryNames[id][lang]}
+                {allCategoryNames[id][lang]}
               </h1>
               <p className="mt-1 text-lg text-white/90">{items.length}</p>
             </div>
@@ -56,6 +62,17 @@ export default function CategoryPage() {
                 <AppCard key={a.name} app={a} />
               ))}
             </div>
+          )}
+
+          {q && (
+            <a
+              href={`https://www.google.com/search?q=${encodeURIComponent(query.trim())}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="tile mt-6 flex items-center justify-center gap-3 rounded-2xl bg-white p-4 text-lg font-semibold text-slate-900 shadow-lg"
+            >
+              🔎 Can&apos;t find it? Search Google for &quot;{query.trim()}&quot;
+            </a>
           )}
         </>
       )}

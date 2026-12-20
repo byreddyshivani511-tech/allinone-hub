@@ -1,7 +1,10 @@
 import AppLogo from "./AppLogo";
-import type { AppLink } from "@/lib/links";
 
-export default function AppCard({ app }: { app: AppLink }) {
+export default function AppCard({
+  app,
+}: {
+  app: { name: string; domain: string; url: string };
+}) {
   return (
     <a
       href={app.url}
